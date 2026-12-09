@@ -1,6 +1,122 @@
 {% extends "base.html" %}{% block content %}
 
 <div class="rounded-xl shadow-xl m-4 p-4 h-100">
-  <h1 class="flex justify-center font-extrabold underline">order items</h1>
+  <h1 class="flex justify-center font-extrabold">Order items</h1>
+
+  <!-- Add item Button pop up -->
+  <div class="flex justify-end">
+    <button class="btn btn-xs btn-info text-white" popovertarget="my-modal-2">
+      Add
+    </button>
+  </div>
+
+  <div class="modal" id="my-modal-2" popover>
+    <div class="modal-box">
+      <h3 class="font-bold text-lg">Add Order</h3>
+
+      <form
+        action="{{ url_for('main.create_order') }}"
+        method="POST"
+        class="space-y-4"
+      >
+        <!-- Item Field -->
+        <div class="form-control w-full">
+          <label for="title" class="label">
+            <span class="label-text font-medium text-gray-700 text-xs"
+              >Item</span
+            >
+          </label>
+          <input
+            type="text"
+            id="item"
+            name="item"
+            placeholder="Eg. (monitor, piano, guitar)"
+            class="input input-bordered w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+          />
+        </div>
+
+        <!-- Price Field -->
+        <div class="form-control w-full">
+          <label for="slug" class="label">
+            <span class="label-text font-medium text-gray-700 text-xs"
+              >Price</span
+            >
+          </label>
+          <input
+            type="number"
+            id="price"
+            name="price"
+            step="0.01"
+            placeholder="Eg,. 15.99$, 10.99$, etc..."
+            class="input input-bordered w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+            required
+            min="0"
+          />
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-4">
+          <button
+            type="submit"
+            class="btn btn-info w-full hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition"
+          >
+            Create Order
+          </button>
+        </div>
+      </form>
+    </div>
+    <div class="modal-backdrop">
+      <button popovertarget="my-modal-2" popovertargetaction="hide">
+        close
+      </button>
+    </div>
+  </div>
+
+  <h1>orders</h1>
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thread>
+        <tr>
+          <th class="border-2"></th>
+          <th class="border-2">item</th>
+          <th class="border-2">price</th>
+          <th class="border-2">pay</th>
+
+          <th class="border-2">create_at</th>
+          <th class="border-2">Action</th>
+        </tr>
+      </thread>
+
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <th class="border-2">{{ order.id[:10] }}....</th>
+          <th class="border-2">{{ order.item }}</th>
+          <th class="border-2">{{ order.price }} $</th>
+          <th class="border-2">
+            {% if order.pay == False %}
+            <button class="btn btn-xs btn-error">Unpaid</button> {% else %}
+            <button class="btn btn-xs btn-success">Paid</button> {% endif %}
+          </th>
+
+          <th class="border-2">{{ order.created_at.strftime("%Y-%M-%d") }}</th>
+          <th class="border-2">
+            <div class="flex items-center justify-end">
+              <button class="btn btn-info btn-outline btn-xs">Edit</button>
+              <button
+                onclick="deleteOrder('{{ order.id }}', this)"
+                class="btn btn-error btn-outline btn-xs"
+              >
+                Delete
+              </button>
+            </div>
+          </th>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
+<script src="{{ url_for('static', filename='script.js')}}"></script>
 {% endblock %}
