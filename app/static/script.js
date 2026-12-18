@@ -6,7 +6,7 @@ async function deleteOrder(orderId, buttonElement) {
   const row = buttonElement.closest("tr");
 
   buttonElement.disabled = true;
-  buttonElement.textContent = "Delete";
+  buttonElement.textContent = "...";
   row.style.transition = "opacity 0.3s ease, transform 0.3s ease";
   row.style.opacity = "0.5";
 
@@ -36,5 +36,33 @@ async function deleteOrder(orderId, buttonElement) {
     row.style.opacity = "1";
     buttonElement.disabled = false;
     buttonElement.textContent = "Delete";
+  }
+}
+
+async function paymentMethod(orderId, buttonElement) {
+  buttonElement.disabled = true;
+  buttonElement.innerText = "Processing...";
+  try {
+    const response = await fetch(`/orders/${orderId}/payment`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    if (response.ok) {
+      const badge = document.createElement("span");
+      badge.className = "btn btn-xs btn-success";
+      badge.innerText = "Paid";
+      buttonElement.replaceWith(badge);
+    } else {
+      buttonElement.disabled = false;
+      buttonElement.innerText = "Unpaid";
+      alert("payment failed on server");
+    }
+  } catch (error) {
+    buttonElement.disabled = false;
+    buttonElement.innerText = "Unpaid";
+
+    alert("Unable to paid");
   }
 }

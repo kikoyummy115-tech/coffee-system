@@ -4,76 +4,133 @@
   <h1 class="flex justify-center font-extrabold">Order items</h1>
 
   <!-- Add item Button pop up -->
-  <div class="flex justify-end">
-    <button class="btn btn-xs btn-info text-white" popovertarget="my-modal-2">
-      Add
-    </button>
-  </div>
-
-  <div class="modal" id="my-modal-2" popover>
-    <div class="modal-box">
-      <h3 class="font-bold text-lg">Add Order</h3>
-
+  <div class="flex justify-between">
+    <div>
       <form
-        action="{{ url_for('main.create_order') }}"
-        method="POST"
-        class="space-y-4"
+        class="filter flex gap-2"
+        method="GET"
+        action="{{ url_for('main.orders') }}"
       >
-        <!-- Item Field -->
-        <div class="form-control w-full">
-          <label for="title" class="label">
-            <span class="label-text font-medium text-gray-700 text-xs"
-              >Item</span
-            >
-          </label>
-          <input
-            type="text"
-            id="item"
-            name="item"
-            placeholder="Eg. (monitor, piano, guitar)"
-            class="input input-bordered w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
-          />
-        </div>
+        <input
+          type="text"
+          name="search"
+          value="{{ search_query }}"
+          placeholder="Search orders..."
+          class="input input-xs input-bordered"
+        />
+        <button type="submit" class="btn btn-xs btn-info text-white">
+          Search
+        </button>
 
-        <!-- Price Field -->
-        <div class="form-control w-full">
-          <label for="slug" class="label">
-            <span class="label-text font-medium text-gray-700 text-xs"
-              >Price</span
-            >
-          </label>
-          <input
-            type="number"
-            id="price"
-            name="price"
-            step="0.01"
-            placeholder="Eg,. 15.99$, 10.99$, etc..."
-            class="input input-bordered w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
-            min="0"
-          />
-        </div>
+        {% for category in categories %}
 
-        <!-- Submit Button -->
-        <div class="pt-4">
-          <button
-            type="submit"
-            class="btn btn-info w-full hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition"
-          >
-            Create Order
-          </button>
-        </div>
+        <!-- prettier-ignore -->
+        <input
+          class="btn btn-xs btn-outline"
+          type="checkbox"
+          name="category"
+          value="{{ category.id }}"
+          aria-label="{{ category.name }}"
+          onchange="this.form.submit()"
+          {% if category.id|string in selected_categories %} checked {% endif %}
+        />
+        {% endfor %}
+
+        <!-- Link back to the base route to clear URL parameters -->
+        <a
+          class="btn btn-xs gap-2"
+          href="{{ url_for('main.orders') }}"
+          class="btn btn-square"
+          >×</a
+        >
       </form>
     </div>
-    <div class="modal-backdrop">
-      <button popovertarget="my-modal-2" popovertargetaction="hide">
-        close
+
+    <div class="flex justify-end mb-2">
+      <button class="btn btn-xs btn-info text-white" popovertarget="my-modal-2">
+        Add
       </button>
     </div>
-  </div>
 
-  <h1>orders</h1>
+    <div class="modal" id="my-modal-2" popover>
+      <div class="modal-box">
+        <h3 class="font-bold text-lg">Add Order</h3>
+
+        <form
+          action="{{ url_for('main.create_order') }}"
+          method="POST"
+          class="space-y-4"
+        >
+          <!-- Item Field -->
+          <div class="form-control w-full">
+            <label for="title" class="label">
+              <span class="label-text font-medium text-gray-700 text-xs"
+                >Item</span
+              >
+            </label>
+            <input
+              type="text"
+              id="item"
+              name="item"
+              placeholder="Eg. (monitor, piano, guitar)"
+              class="input input-bordered w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+              required
+            />
+          </div>
+
+          <!-- Price Field -->
+          <div class="form-control w-full">
+            <label for="slug" class="label">
+              <span class="label-text font-medium text-gray-700 text-xs"
+                >Price</span
+              >
+            </label>
+            <input
+              type="number"
+              id="price"
+              name="price"
+              step="0.01"
+              placeholder="Eg,. 15.99$, 10.99$, etc..."
+              class="input input-bordered w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+              required
+              min="0"
+            />
+          </div>
+          <div>
+            <label>Categories:</label>
+            <div class="grid grid-cols-4">
+              {% for category in categories %}
+              <div>
+                <input
+                  type="checkbox"
+                  id="cat_{{ category.id }}"
+                  name="categories"
+                  value="{{ category.id }}"
+                />
+                <label for="cat_{{ category.id }}">{{ category.name }}</label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-4">
+            <button
+              type="submit"
+              class="btn btn-info w-full hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition"
+            >
+              Create Order
+            </button>
+          </div>
+        </form>
+      </div>
+      <div class="modal-backdrop">
+        <button popovertarget="my-modal-2" popovertargetaction="hide">
+          close
+        </button>
+      </div>
+    </div>
+  </div>
   <div class="overflow-x-auto">
     <table class="table">
       <thread>
@@ -96,14 +153,122 @@
           <th class="border-2">{{ order.price }} $</th>
           <th class="border-2">
             {% if order.pay == False %}
-            <button class="btn btn-xs btn-error">Unpaid</button> {% else %}
-            <button class="btn btn-xs btn-success">Paid</button> {% endif %}
+            <button
+              class="btn btn-xs btn-error"
+              onclick="paymentMethod('{{ order.id }}', this)"
+            >
+              Unpaid
+            </button>
+            {% else %} <button class="btn btn-xs btn-success">Paid</button> {%
+            endif %}
           </th>
 
-          <th class="border-2">{{ order.created_at.strftime("%Y-%M-%d") }}</th>
+          <th class="border-2">{{ order.created_at.strftime("%Y-%m-%d") }}</th>
           <th class="border-2">
-            <div class="flex items-center justify-end">
-              <button class="btn btn-info btn-outline btn-xs">Edit</button>
+            <div class="flex items-center justify-end gap-4">
+              <button
+                class="btn btn-xs btn-info btn-outline"
+                popovertarget="my-modal-{{ order.id}}"
+              >
+                Edit
+              </button>
+              <div class="modal" id="my-modal-{{ order.id }}" popover>
+                <div class="modal-box">
+                  <h3 class="font-bold text-lg">Edit</h3>
+
+                  <form
+                    action="{{ url_for('main.update_order', order_id=order.id) }}"
+                    method="POST"
+                    class="space-y-4"
+                  >
+                    <!-- Item Field -->
+                    <div class="form-control w-full">
+                      <label for="title" class="label">
+                        <span
+                          class="label-text font-medium text-gray-700 text-xs"
+                          >Item</span
+                        >
+                      </label>
+                      <input
+                        type="text"
+                        id="item-{{order.id}}"
+                        name="item"
+                        value="{{ order.item }}"
+                        ="Eg. (monitor, piano, guitar)"
+                        class="input input-bordered w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                      />
+                    </div>
+
+                    <!-- Price Field -->
+                    <div class="form-control w-full">
+                      <label for="slug" class="label">
+                        <span
+                          class="label-text font-medium text-gray-700 text-xs"
+                          >Price</span
+                        >
+                      </label>
+                      <input
+                        type="number"
+                        id="price-{{order.id}}"
+                        name="price"
+                        value="{{ order.price }}"
+                        step="0.01"
+                        placeholder="Eg,. 15.99$, 10.99$, etc..."
+                        class="input input-bordered w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                        min="0"
+                      />
+                    </div>
+
+                    <div>
+                      <label class="label">
+                        <span
+                          class="label-text font-medium text-gray-700 text-xs"
+                          >Categories:</span
+                        >
+                      </label>
+                      <div class="grid grid-cols-4 gap-2">
+                        {% for category in categories %}
+                        <div>
+                          <!-- prettier-ignore -->
+                          <input
+                            type="checkbox"
+                            id="cat_{{ order.id }}_{{ category.id }}"
+                            name="categories"
+                            value="{{ category.id }}"
+
+                            {% if category in order.categories %}
+                            checked
+                            {% endif %} />
+                          <label for="cat_{{ order.id }}_{{ category.id }}"
+                            >{{ category.name }}</label
+                          >
+                        </div>
+                        {% endfor %}
+                      </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-4">
+                      <button
+                        type="submit"
+                        class="btn btn-info w-full hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition"
+                      >
+                        Update Order
+                      </button>
+                    </div>
+                  </form>
+                </div>
+                <div class="modal-backdrop">
+                  <button
+                    popovertarget="my-modal-{{ order.id }}"
+                    popovertargetaction="hide"
+                  >
+                    close
+                  </button>
+                </div>
+              </div>
               <button
                 onclick="deleteOrder('{{ order.id }}', this)"
                 class="btn btn-error btn-outline btn-xs"
@@ -118,5 +283,41 @@
     </table>
   </div>
 </div>
+
+{% if pagination.pages > 1 %}
+<div class="flex justify-center mt-6">
+  <div class="join">
+    <!-- Previous Button -->
+    <a
+      href="{{ url_for('main.orders', page=pagination.prev_num, search=search_query, category=selected_categories) if pagination.has_prev else '#' }}"
+      class="join-item btn btn-xs {{ 'btn-disabled' if not pagination.has_prev }}"
+    >
+      «
+    </a>
+
+    <!-- Page Numbers -->
+    {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1,
+    left_current=1, right_current=2) %} {% if page_num %}
+    <a
+      href="{{ url_for('main.orders', page=page_num, search=search_query, category=selected_categories) }}"
+      class="join-item btn btn-xs {{ 'btn-active btn-info text-white' if page_num == pagination.page }}"
+    >
+      {{ page_num }}
+    </a>
+    {% else %}
+    <span class="join-item btn btn-xs btn-disabled">...</span>
+    {% endif %} {% endfor %}
+
+    <!-- Next Button -->
+    <a
+      href="{{ url_for('main.orders', page=pagination.next_num, search=search_query, category=selected_categories) if pagination.has_next else '#' }}"
+      class="join-item btn btn-xs {{ 'btn-disabled' if not pagination.has_next }}"
+    >
+      »
+    </a>
+  </div>
+</div>
+{% endif %}
+
 <script src="{{ url_for('static', filename='script.js')}}"></script>
 {% endblock %}
